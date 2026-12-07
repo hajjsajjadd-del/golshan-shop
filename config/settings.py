@@ -1,11 +1,13 @@
-from pathlib import Path
 import os
+from pathlib import Path
 import dj_database_url
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+
 SECRET_KEY = os.environ.get('SECRET_KEY', 'golshan-secret-key-2026-fallback')
-DEBUG = False  # 👈 این حتماً باید False باشه برای آنلاین
+DEBUG = True  # موقتا True تا خطاها رو ببینیم
 ALLOWED_HOSTS = ['*']
+CSRF_TRUSTED_ORIGINS = ['https://golshan-shop-awbd.onrender.com']
 
 INSTALLED_APPS = [
     'jazzmin',
@@ -20,7 +22,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
-    'whitenoise.middleware.WhiteNoiseMiddleware', # 👈 این برای لود شدن CSS حیاتیه
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -65,7 +67,6 @@ TIME_ZONE = 'Asia/Tehran'
 USE_I18N = True
 USE_TZ = True
 
-# 👈 تنظیمات حیاتی برای لود شدن فایل‌های استاتیک (CSS) در رندو
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'shop' / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
