@@ -5,7 +5,7 @@ import dj_database_url
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.environ.get('SECRET_KEY', 'golshan-secret-key-2026-fallback')
-DEBUG = True  # موقتا True تا خطاها رو ببینیم
+DEBUG = False  # 👈 حتماً False باشه
 ALLOWED_HOSTS = ['*']
 CSRF_TRUSTED_ORIGINS = ['https://golshan-shop-awbd.onrender.com']
 
@@ -16,13 +16,13 @@ INSTALLED_APPS = [
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
-    'django.contrib.staticfiles',
+    'django.contrib.staticfiles', # 👈 این حتماً باید باشه
     'shop',
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
-    'whitenoise.middleware.WhiteNoiseMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware', # 👈 این خط خیلی مهمه
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -67,10 +67,11 @@ TIME_ZONE = 'Asia/Tehran'
 USE_I18N = True
 USE_TZ = True
 
+# 👈 تنظیمات دقیق استاتیک برای آنلاین
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'shop' / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedStaticFilesStorage'
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
@@ -80,14 +81,6 @@ JAZZMIN_SETTINGS = {
     "site_title": "GOLSHAN CONTROL CENTER",
     "site_header": "مدیریت گلشن",
     "site_brand": "گلشن",
-    "welcome_sign": "به پنل مدیریت مرجع تخصصی قطعات خودرو خوش آمدید",
+    "welcome_sign": "به پنل مدیریت خوش آمدید",
     "copyright": "VENEX Agency",
-    "icons": {
-        "auth.user": "fas fa-user",
-        "auth.Group": "fas fa-users",
-        "shop.Product": "fas fa-box",
-        "shop.Order": "fas fa-shopping-cart",
-        "shop.Category": "fas fa-list",
-        "shop.Brand": "fas fa-tags",
-    },
 }
