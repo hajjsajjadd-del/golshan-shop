@@ -1,37 +1,58 @@
 {% extends 'base.html' %}
 {% block content %}
-<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; background: white; padding: 30px; border-radius: 12px;">
-    <div style="background: var(--bg-gray); border-radius: 10px; display: grid; place-items: center; padding: 20px;">
-        {% if product.main_image %}
-            <img src="{{ product.main_image.url }}" style="max-width: 100%; max-height: 400px;">
-        {% endif %}
-    </div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; background: white; padding: 30px; border-radius: 12px; border: 1px solid var(--border);">
+    <!-- گالری تصاویر -->
     <div>
-        <h1 style="color: var(--navy); margin-bottom: 15px;">{{ product.name }}</h1>
-        <p style="color: #64748b; margin-bottom: 10px;">کد فنی: {{ product.oem_code }}</p>
-        <p style="color: #64748b; margin-bottom: 20px;">دسته‌بندی: {{ product.category.name }}</p>
+        <div style="background: var(--bg-gray); border-radius: 10px; display: grid; place-items: center; padding: 20px; height: 400px;">
+            <img src="{{ product.main_image.url }}" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 15px; justify-content: center;">
+            {% for img in product.gallery.all %}
+                <img src="{{ img.image.url }}" style="width: 70px; height: 70px; object-fit: contain; border: 1px solid var(--border); border-radius: 8px; padding: 5px; cursor: pointer;">
+            {% endfor %}
+        </div>
+    </div>
+    
+    <!-- اطلاعات محصول -->
+    <div>
+        <h1 style="color: var(--navy); font-size: 24px; margin-bottom: 15px;">{{ product.name }}</h1>
+        <p style="color: #64748b; margin-bottom: 10px; font-size: 14px;">برند: {{ product.brand.name|default:"متفرقه" }}</p>
+        <p style="color: #64748b; margin-bottom: 20px; font-size: 14px;">کد فنی: {{ product.oem_code|default:"ندارد" }}</p>
         
         <div style="font-size: 24px; font-weight: bold; color: var(--light-blue); margin-bottom: 20px;">
-            {{ product.final_price }} تومان
+            {% if product.discount_price %}
+                <del style="font-size: 16px; color: #94a3b8; margin-right: 10px;">{{ product.price }} تومان</del>
+                {{ product.final_price }} تومان
+            {% else %}
+                {{ product.price }} تومان
+            {% endif %}
         </div>
         
-        <div style="margin-bottom: 20px;">
-            <strong>خودروهای سازگار:</strong>
-            <ul style="margin-top: 10px; color: #475569;">
-                {% for car in product.compatible_cars.all %}
-                    <li>{{ car }}</li>
-                {% empty %}
-                    <li>اطلاعات خودرو ثبت نشده است.</li>
-                {% endfor %}
-            </ul>
+        <div style="margin-bottom: 20px; padding: 15px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px;">
+            <strong style="color: #166534;">موجودی انبار:</strong> 
+            {% if product.stock > 0 %}
+                <span style="color: #166534;">{{ product.stock }} عدد در انبار</span>
+            {% else %}
+                <span style="color: #991b1b;">ناموجود</span>
+            {% endif %}
         </div>
 
-        <a href="{% url 'add_to_cart' product.id %}" class="btn-add" style="display:block; text-align:center; padding: 15px; font-size: 18px;">افزودن به سبد خرید</a>
+        <a href="{% url 'add_to_cart' product.id %}" class="btn-add" style="display:block; text-align:center; padding: 15px; font-size: 18px; background: var(--navy); color: white; border-radius: 8px; text-decoration: none; font-weight: bold;">
+            <i class="fa-solid fa-cart-plus"></i> افزودن به سبد خرید
+        </a>
         
         <div style="margin-top: 30px;">
-            <h3 style="color: var(--navy);">توضیحات</h3>
-            <p style="color: #475569; line-height: 1.8; margin-top: 10px;">{{ product.description }}</p>
+            <h3 style="color: var(--navy); border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 15px;">توضیحات</h3>
+            <p style="color: #475569; line-height: 1.8; font-size: 14px;">{{ product.description|linebreaks }}</p>
         </div>
     </div>
 </div>
+
+<style>
+    @media (max-width: 768px) {
+        div[style*="grid-template-columns: 1fr 1fr"] {
+            grid-template-columns: 1fr !important;
+        }
+    }
+</style>
 {% endblock %}
