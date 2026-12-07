@@ -1,3 +1,6 @@
-def cart_count(request):
-    cart = request.session.get("cart", {})
-    return {"cart_count": sum(int(v) for v in cart.values())}
+from .models import Category
+
+def global_context(request):
+    return {
+        'all_categories': Category.objects.filter(parent=None)
+    }
