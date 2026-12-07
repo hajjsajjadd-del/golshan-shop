@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block content %}
+<div style="display: grid; grid-template-columns: 250px 1fr; gap: 20px;">
+    
+    <!-- ستون فیلترها -->
+    <div style="background: white; padding: 20px; border-radius: 12px; border: 1px solid var(--border); height: fit-content;">
+        <h3 style="color: var(--navy); margin-bottom: 15px; font-size: 16px;">فیلترها</h3>
+        <form method="GET" action="{% url 'shop' %}">
+            <div style="margin-bottom: 20px;">
+                <label style="font-size: 13px; font-weight: bold;">دسته‌بندی</label>
+                <select name="category" style="width: 100%; padding: 8px; margin-top: 5px; border: 1px solid var(--border); border-radius: 5px;">
+                    <option value="">همه</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat.id }}" {% if request.GET.category == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div style="margin-bottom: 20px;">
+                <label style="font-size: 13px; font-weight: bold;">برند</label>
+                <select name="brand" style="width: 100%; padding: 8px; margin-top: 5px; border: 1px solid var(--border); border-radius: 5px;">
+                    <option value="">همه</option>
+                    {% for brand in brands %}
+                    <option value="{{ brand.id }}" {% if request.GET.brand == brand.id|stringformat:"s" %}selected{% endif %}>{{ brand.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="font-size: 13px; font-weight: bold;">محدوده قیمت</label>
+                <div style="display: flex; gap: 10px; margin-top: 5px;">
+                    <input type="number" name="min_price" placeholder="از" value="{{ request.GET.min_price }}" style="width: 50%; padding: 8px; border: 1px solid var(--border); border-radius: 5px;">
+                    <input type="number" name="max_price" placeholder="تا" value="{{ request.GET.max_price }}" style="width: 50%; padding: 8px; border: 1px solid var(--border); border-radius: 5px;">
+                </div>
+            </div>
+
+            <div style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+                <input type="checkbox" name="in_stock" id="in_stock" {% if request.GET.in_stock %}checked{% endif %}>
+                <label for="in_stock" style="font-size: 13px; cursor: pointer;">فقط کالاهای موجود</label>
+            </div>
+
+            <div style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+                <input type="checkbox" name="on_sale" id="on_sale" {% if request.GET.on_sale %}checked{% endif %}>
+                <label for="on_sale" style="font-size: 13px; cursor: pointer;">فقط کالاهای تخفیف‌دار</label>
+            </div>
+
+            <button type="submit" style="width: 100%; background: var(--navy); color: white; border: none; padding: 10px; border-radius: 5px; cursor: pointer;">اعمال فیلتر</button>
+            <a href="{% url 'shop' %}" style="display: block; text-align: center; margin-top: 10px; font-size: 12px; color: #ef4444;">حذف فیلترها</a>
+        </form>
+    </div>
+
+    <!-- ستون محصولات -->
+    <div>
+        <div style="background: white; padding: 15px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-weight: bold; color: var(--navy);">فروشگاه</span>
+            <span style="font-size: 13px; color: var(--text-dark);">تعداد محصولات: {{ products|length }}</span>
+        </div>
+
+        <div class="prod-grid">
+            {% for product in products %}
+            <div class="prod-card">
+                <a href="{% url 'product_detail' product.slug %}">
+                    <div class="prod-img">
+                        {% if product.discount_percent > 0 %}
+                            <span class="badge-discount">{{ product.discount_percent }}%</span>
+                        {% endif %}
+                        <img src="{{ product.main_image.url }}" alt="{{ product.name }}">
+                    </div>
+                </a>
+                <div class="prod-info">
+                    <a href="{% url 'product_detail' product.slug %}"><h3 class="prod-title">{{ product.name }}</h3></a>
+                    <div class="prod-price">
+                        {% if product.discount_price %}
+                            <del>{{ product.price }}</del>
+                            {{ product.final_price }} تومان
+                        {% else %}
+                            {{ product.price }} تومان
+                        {% endif %}
+                    </div>
+                    <a href="{% url 'add_to_cart' product.id %}" class="btn-add">افزودن به سبد</a>
+                </div>
+            </div>
+            {% empty %}
+                <p style="width: 100%; text-align: center; color: #64748b; padding: 50px 0;">محصولی با این مشخصات یافت نشد.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<style>
+    @media (max-width: 768px) {
+        div[style*="grid-template-columns: 250px 1fr"] {
+            grid-template-columns: 1fr !important;
+        }
+    }
+</style>
+{% endblock %}
