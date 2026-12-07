@@ -5,23 +5,31 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}گلشن | مرجع تخصصی قطعات برق خودرو{% endblock %}</title>
+    
+    <!-- فونت فارسی و آیکون‌ها -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- فایل استایل اصلی (مهم‌ترین بخش) -->
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
 
+    <!-- نوار بالای سایت -->
+    <div class="top-bar">
+        <span>فروشگاه تخصصی برق خودرو گلشن</span>
+        <span>پشتیبانی: ۰۹۱۲۳۴۵۶۷۸۹</span>
+    </div>
+
+    <!-- هدر اصلی -->
     <header>
-        <div class="top-bar">
-            <span>فروشگاه تخصصی برق خودرو گلشن</span>
-            <span>پشتیبانی: ۰۹۱۲۳۴۵۶۷۸۹</span>
-        </div>
         <div class="header-main">
             <a href="/" class="logo">
                 <div class="logo-circle">گ</div>
                 <div>گلشن</div>
             </a>
             
+            <!-- فرم جستجو -->
             <form action="{% url 'shop' %}" method="GET" class="search-container">
                 <select name="category">
                     <option value="">همه دسته‌بندی‌ها</option>
@@ -33,11 +41,14 @@
                 <button type="submit" class="search-btn"><i class="fa-solid fa-magnifying-glass"></i></button>
             </form>
 
+            <!-- دکمه‌های سبد خرید و حساب کاربری -->
             <div class="header-actions">
                 <a href="{% url 'cart_view' %}"><i class="fa-solid fa-cart-shopping"></i> سبد خرید</a>
                 <a href="#"><i class="fa-solid fa-user"></i> <span>حساب کاربری</span></a>
             </div>
         </div>
+        
+        <!-- منوی دسکتاپ -->
         <nav>
             <div class="nav-links">
                 <a href="/">خانه</a>
@@ -49,16 +60,21 @@
         </nav>
     </header>
 
+    <!-- محتوای اصلی صفحات -->
     <main>
+        <!-- نمایش پیام‌ها (مثل اضافه شدن به سبد خرید) -->
         {% if messages %}
             {% for message in messages %}
-                <div style="background: {% if message.tags == 'error' %}#fee2e2{% else %}#dcfce7{% endif %}; color: {% if message.tags == 'error' %}#991b1b{% else %}#166534{% endif %}; padding: 15px; border-radius: 8px; margin-bottom: 20px;">{{ message }}</div>
+                <div style="background: {% if message.tags == 'error' %}#fee2e2{% else %}#dcfce7{% endif %}; color: {% if message.tags == 'error' %}#991b1b{% else %}#166534{% endif %}; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid {% if message.tags == 'error' %}#f87171{% else %}#4ade80{% endif %};">
+                    {{ message }}
+                </div>
             {% endfor %}
         {% endif %}
         
         {% block content %}{% endblock %}
     </main>
 
+    <!-- فوتر سایت -->
     <footer>
         <div class="footer-grid">
             <div class="footer-col">
@@ -81,11 +97,11 @@
             </div>
         </div>
         <div class="copyright">
-            تمامی حقوق محفوظ است | طراح و اجرا: <a href="https://venexweb.ir" target="_blank" style="color: var(--light-blue);">VENEX</a>
+            تمامی حقوق محفوظ است | طراح و اجرا: <a href="https://venexweb.ir" target="_blank" style="color: var(--light-blue); text-decoration: none;">VENEX</a>
         </div>
     </footer>
 
-    <!-- منوی اپلیکیشنی پایین -->
+    <!-- منوی پایین صفحه (مخصوص موبایل) -->
     <div class="mobile-nav">
         <div class="mobile-nav-items">
             <a href="/"><i class="fa-solid fa-house"></i>خانه</a>
