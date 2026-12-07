@@ -1,45 +1,72 @@
 {% extends 'base.html' %}
+{% load static %}
+
 {% block content %}
-<div class="hero">
-    <h1>قطعه مناسب را با اطمینان پیدا کنید</h1>
-    <p>فروشگاه تخصصی برق و الکترونیک خودرو گلشن</p>
+
+<!-- بنر اصلی -->
+<div style="background: linear-gradient(135deg, var(--navy), #1e4b7a); border-radius: 15px; padding: 40px; color: white; text-align: center; margin-bottom: 30px;">
+    <h1 style="font-size: 28px; margin-bottom: 10px;">قطعه مناسب را با اطمینان پیدا کنید</h1>
+    <p style="font-size: 14px; opacity: 0.9;">فروشگاه تخصصی برق و الکترونیک خودرو گلشن - ارسال به سراسر کشور</p>
 </div>
 
-<h2 class="section-title">دسته‌بندی قطعات</h2>
+<!-- دسته‌بندی‌ها -->
+<h2 class="section-title">دسته‌بندی قطعات <a href="{% url 'shop' %}">مشاهده همه</a></h2>
 <div class="cat-grid">
     {% for cat in categories %}
-    <a href="#" class="cat-card">
-        <div style="font-size: 30px; margin-bottom: 10px;">⚙️</div>
+    <a href="{% url 'shop' %}?category={{ cat.id }}" class="cat-card">
+        {% if cat.image %}
+            <img src="{{ cat.image.url }}" alt="{{ cat.name }}">
+        {% else %}
+            <i class="fa-solid fa-gear" style="font-size: 40px; color: var(--navy); margin-bottom: 10px;"></i>
+        {% endif %}
         <span>{{ cat.name }}</span>
     </a>
-    {% empty %}
-    <div class="cat-card"><span>دینام و استارت</span></div>
-    <div class="cat-card"><span>سنسورها</span></div>
-    <div class="cat-card"><span>سیستم روشنایی</span></div>
     {% endfor %}
 </div>
 
-<h2 class="section-title">جدیدترین محصولات</h2>
+<!-- پیشنهاد ویژه (اسلایدر ساده) -->
+<h2 class="section-title">پیشنهاد ویژه <a href="{% url 'shop' %}?on_sale=on">مشاهده همه</a></h2>
 <div class="prod-grid">
-    {% for product in products %}
+    {% for product in featured_products %}
     <div class="prod-card">
         <a href="{% url 'product_detail' product.slug %}">
             <div class="prod-img">
-                {% if product.main_image %}
-                    <img src="{{ product.main_image.url }}" alt="{{ product.name }}">
-                {% else %}
-                    <i class="fa-solid fa-image" style="font-size: 40px; color: #cbd5e1;"></i>
+                {% if product.discount_percent > 0 %}
+                    <span class="badge-discount">{{ product.discount_percent }}%</span>
                 {% endif %}
+                <img src="{{ product.main_image.url }}" alt="{{ product.name }}">
             </div>
         </a>
         <div class="prod-info">
             <a href="{% url 'product_detail' product.slug %}"><h3 class="prod-title">{{ product.name }}</h3></a>
-            <div class="prod-price">{{ product.final_price }} تومان</div>
-            <a href="{% url 'add_to_cart' product.id %}" class="btn-add" style="display:block; text-align:center;">افزودن به سبد</a>
+            <div class="prod-price">
+                {% if product.discount_price %}
+                    <del>{{ product.price }}</del>
+                    {{ product.final_price }} تومان
+                {% else %}
+                    {{ product.price }} تومان
+                {% endif %}
+            </div>
+            <a href="{% url 'add_to_cart' product.id %}" class="btn-add"><i class="fa-solid fa-cart-plus"></i> افزودن به سبد</a>
         </div>
     </div>
     {% empty %}
-    <p>هنوز محصولی ثبت نشده است. از پنل ادمین محصول اضافه کنید.</p>
+        <p>محصولی برای نمایش وجود ندارد.</p>
     {% endfor %}
 </div>
+
+<!-- برندها -->
+<h2 class="section-title">برندهای معتبر</h2>
+<div style="display: flex; gap: 20px; flex-wrap: wrap; background: white; padding: 20px; border-radius: 12px; border: 1px solid var(--border); justify-content: center;">
+    {% for brand in brands %}
+        <div style="text-align: center;">
+            {% if brand.logo %}
+                <img src="{{ brand.logo.url }}" alt="{{ brand.name }}" style="max-height: 50px; filter: grayscale(100%); transition: 0.3s;" onmouseover="this.style.filter='grayscale(0%)'" onmouseout="this.style.filter='grayscale(100%)'">
+            {% else %}
+                <span style="font-weight: bold; color: var(--navy);">{{ brand.name }}</span>
+            {% endif %}
+        </div>
+    {% endfor %}
+</div>
+
 {% endblock %}
