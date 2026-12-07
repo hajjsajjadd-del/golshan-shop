@@ -1,1 +1,12 @@
-{% extends 'shop/base.html' %}{% block content %}<div class="page-title"><h1>ارتباط با گلشن</h1><p>برای استعلام قطعه یا دریافت راهنمایی پیام بگذارید.</p></div><form method="post" class="form-card">{% csrf_token %}{{ form.as_p }}<button class="btn">ارسال پیام</button></form>{% endblock %}
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="section-title">تماس با ما</h2>
+<div style="background: white; padding: 30px; border-radius: 12px;">
+    <p style="margin-bottom: 20px; color: #475569;">در صورت داشتن هرگونه سوال، انتقاد یا پیشنهاد، می‌توانید از راه‌های ارتباطی زیر با ما در تماس باشید:</p>
+    <div style="display: flex; flex-direction: column; gap: 15px;">
+        <div style="background: var(--bg-gray); padding: 15px; border-radius: 8px;"><i class="fa-solid fa-phone" style="color: var(--navy); margin-left: 10px;"></i> <strong>تلفن:</strong> ۰۹۱۲۳۴۵۶۷۸۹</div>
+        <div style="background: var(--bg-gray); padding: 15px; border-radius: 8px;"><i class="fa-solid fa-envelope" style="color: var(--navy); margin-left: 10px;"></i> <strong>ایمیل:</strong> info@golshan.com</div>
+        <div style="background: var(--bg-gray); padding: 15px; border-radius: 8px;"><i class="fa-solid fa-location-dot" style="color: var(--navy); margin-left: 10px;"></i> <strong>آدرس:</strong> خراسان جنوبی، طبس، فاز دو، ادب ۴</div>
+    </div>
+</div>
+{% endblock %}
