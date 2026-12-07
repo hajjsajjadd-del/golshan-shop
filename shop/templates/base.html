@@ -3,37 +3,48 @@
 <html lang="fa" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <title>{% block title %}گلشن | لوازم برق خودرو{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}گلشن | مرجع تخصصی قطعات برق خودرو{% endblock %}</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
-    <div class="top-bar">
-        <span>فروشگاه تخصصی برق خودرو گلشن</span>
-        <span>پشتیبانی: ۰۹۱۲۳۴۵۶۷۸۹</span>
-    </div>
+
     <header>
+        <div class="top-bar">
+            <span>فروشگاه تخصصی برق خودرو گلشن</span>
+            <span>پشتیبانی: ۰۹۱۲۳۴۵۶۷۸۹</span>
+        </div>
         <div class="header-main">
             <a href="/" class="logo">
-                <div class="logo-icon">گ</div>
+                <div class="logo-circle">گ</div>
                 <div>گلشن</div>
             </a>
-            <div class="search-bar">
-                <input type="text" placeholder="جستجوی نام قطعه، کد فنی...">
-            </div>
+            
+            <form action="{% url 'shop' %}" method="GET" class="search-container">
+                <select name="category">
+                    <option value="">همه دسته‌بندی‌ها</option>
+                    {% for cat in all_categories %}
+                    <option value="{{ cat.id }}">{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+                <input type="text" name="q" placeholder="جستجوی نام قطعه، برند یا کد فنی...">
+                <button type="submit" class="search-btn"><i class="fa-solid fa-magnifying-glass"></i></button>
+            </form>
+
             <div class="header-actions">
-                <a href="#"><i class="fa-solid fa-user"></i> ورود</a>
                 <a href="{% url 'cart_view' %}"><i class="fa-solid fa-cart-shopping"></i> سبد خرید</a>
+                <a href="#"><i class="fa-solid fa-user"></i> <span>حساب کاربری</span></a>
             </div>
         </div>
         <nav>
             <div class="nav-links">
-                <a href="/">صفحه اصلی</a>
-                <a href="#">فروشگاه</a>
-                <a href="#">دسته‌بندی‌ها</a>
-                <a href="#">برندها</a>
-                <a href="#">تماس با ما</a>
+                <a href="/">خانه</a>
+                <a href="{% url 'shop' %}">فروشگاه</a>
+                <a href="{% url 'contact' %}">تماس با ما</a>
+                <a href="{% url 'about' %}">درباره ما</a>
+                <a href="#">وبلاگ</a>
             </div>
         </nav>
     </header>
@@ -41,14 +52,49 @@
     <main>
         {% if messages %}
             {% for message in messages %}
-                <div style="background: #dcfce7; color: #166534; padding: 15px; border-radius: 8px; margin-bottom: 20px;">{{ message }}</div>
+                <div style="background: {% if message.tags == 'error' %}#fee2e2{% else %}#dcfce7{% endif %}; color: {% if message.tags == 'error' %}#991b1b{% else %}#166534{% endif %}; padding: 15px; border-radius: 8px; margin-bottom: 20px;">{{ message }}</div>
             {% endfor %}
         {% endif %}
+        
         {% block content %}{% endblock %}
     </main>
 
     <footer>
-        <p>© ۲۰۲۵ تمامی حقوق برای فروشگاه گلشن محفوظ است. توسعه توسط ونکس (VENEX)</p>
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h4>مرجع تخصصی خرید آنلاین محصولات دیجیتال</h4>
+                <p style="font-size: 13px; line-height: 1.8; color: #cbd5e1;">با بهترین قیمت و ضمانت اصالت کالا.</p>
+            </div>
+            <div class="footer-col">
+                <h4>دسترسی سریع</h4>
+                <a href="{% url 'shop' %}">فروشگاه</a>
+                <a href="#">نحوه ثبت سفارش</a>
+                <a href="#">روش‌های پرداخت</a>
+                <a href="#">پیگیری سفارش</a>
+            </div>
+            <div class="footer-col">
+                <h4>خدمات مشتریان</h4>
+                <a href="#">پاسخ به سوالات متداول</a>
+                <a href="#">رویه بازگرداندن کالا</a>
+                <a href="#">شرایط استفاده</a>
+                <a href="#">حریم خصوصی</a>
+            </div>
+        </div>
+        <div class="copyright">
+            تمامی حقوق محفوظ است | طراح و اجرا: <a href="https://venexweb.ir" target="_blank" style="color: var(--light-blue);">VENEX</a>
+        </div>
     </footer>
+
+    <!-- منوی اپلیکیشنی پایین -->
+    <div class="mobile-nav">
+        <div class="mobile-nav-items">
+            <a href="/"><i class="fa-solid fa-house"></i>خانه</a>
+            <a href="{% url 'shop' %}"><i class="fa-solid fa-list"></i>دسته‌بندی</a>
+            <a href="{% url 'cart_view' %}"><i class="fa-solid fa-cart-shopping"></i>سبد خرید</a>
+            <a href="{% url 'shop' %}"><i class="fa-solid fa-magnifying-glass"></i>جستجو</a>
+            <a href="#"><i class="fa-solid fa-user"></i>حساب من</a>
+        </div>
+    </div>
+
 </body>
 </html>
