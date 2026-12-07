@@ -1,31 +1,15 @@
 {% extends 'base.html' %}
 {% block content %}
-<h2 class="section-title">تسویه حساب و ثبت سفارش</h2>
-<form method="POST" style="background: white; padding: 30px; border-radius: 12px; display: grid; gap: 20px;">
+<h2 class="section-title">تسویه حساب</h2>
+<form method="POST" style="background: white; padding: 30px; border-radius: 12px; display: grid; gap: 15px;">
     {% csrf_token %}
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
-        <div>
-            <label>نام</label>
-            <input type="text" name="fname" required style="width: 100%; padding: 12px; margin-top: 5px; border: 1px solid var(--border); border-radius: 8px;">
-        </div>
-        <div>
-            <label>نام خانوادگی</label>
-            <input type="text" name="lname" required style="width: 100%; padding: 12px; margin-top: 5px; border: 1px solid var(--border); border-radius: 8px;">
-        </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+        <input type="text" name="fname" placeholder="نام" required style="padding: 12px; border: 1px solid var(--border); border-radius: 8px;">
+        <input type="text" name="lname" placeholder="نام خانوادگی" required style="padding: 12px; border: 1px solid var(--border); border-radius: 8px;">
     </div>
-    <div>
-        <label>شماره تماس</label>
-        <input type="text" name="phone" required style="width: 100%; padding: 12px; margin-top: 5px; border: 1px solid var(--border); border-radius: 8px;">
-    </div>
-    <div>
-        <label>آدرس دقیق</label>
-        <textarea name="address" required rows="3" style="width: 100%; padding: 12px; margin-top: 5px; border: 1px solid var(--border); border-radius: 8px;"></textarea>
-    </div>
-    
-    <div style="font-size: 20px; font-weight: bold; color: var(--navy); margin-top: 10px;">
-        مبلغ قابل پرداخت: {{ total }} تومان
-    </div>
-    
-    <button type="submit" class="btn-add" style="font-size: 18px;">ثبت نهایی سفارش</button>
+    <input type="text" name="phone" placeholder="شماره تماس" required style="padding: 12px; border: 1px solid var(--border); border-radius: 8px;">
+    <textarea name="address" placeholder="آدرس دقیق" required rows="3" style="padding: 12px; border: 1px solid var(--border); border-radius: 8px;"></textarea>
+    <div style="font-size: 20px; font-weight: bold; color: var(--navy); margin-top: 10px;">مبلغ کل: {{ total }} تومان</div>
+    <button type="submit" style="background: var(--navy); color: white; border: none; padding: 15px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 18px;">ثبت سفارش</button>
 </form>
 {% endblock %}
