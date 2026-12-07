@@ -34,7 +34,7 @@ ROOT_URLCONF = 'config.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates'], # تمپلیت‌های عمومی
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -42,6 +42,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'shop.context_processors.global_context', # برای دسته بندی‌ها در هدر
             ],
         },
     },
@@ -65,7 +66,7 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = 'static/'
-STATICFILES_DIRS = [BASE_DIR / 'shop' / 'static']
+STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
@@ -73,15 +74,19 @@ MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+# پنل مدیریت اختصاصی
 JAZZMIN_SETTINGS = {
     "site_title": "GOLSHAN CONTROL CENTER",
     "site_header": "مدیریت گلشن",
-    "site_brand": "GOLSHAN",
-    "welcome_sign": "به پنل مدیریت لوازم برق خودرو گلشن خوش آمدید",
+    "site_brand": "گلشن",
+    "welcome_sign": "به پنل مدیریت مرجع تخصصی قطعات خودرو خوش آمدید",
     "copyright": "VENEX Agency",
     "icons": {
         "auth.user": "fas fa-user",
+        "auth.Group": "fas fa-users",
         "shop.Product": "fas fa-box",
         "shop.Order": "fas fa-shopping-cart",
+        "shop.Category": "fas fa-list",
+        "shop.Brand": "fas fa-tags",
     },
 }
