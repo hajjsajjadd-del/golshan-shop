@@ -2,50 +2,77 @@
     --navy: #0f2a43;
     --light-blue: #3b82f6;
     --white: #ffffff;
-    --bg-gray: #f1f5f9;
+    --bg-gray: #f8fafc;
     --text-dark: #1e293b;
     --border: #e2e8f0;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Vazirmatn', Tahoma, sans-serif; }
-body { background-color: var(--bg-gray); color: var(--text-dark); direction: rtl; }
+body { background-color: var(--bg-gray); color: var(--text-dark); direction: rtl; padding-bottom: 70px; }
 a { text-decoration: none; color: inherit; }
 
+/* هدر */
 header { background-color: var(--white); box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 100; }
 .top-bar { background: var(--navy); color: var(--white); padding: 8px 20px; font-size: 12px; display: flex; justify-content: space-between; }
 .header-main { padding: 15px 20px; display: flex; align-items: center; justify-content: space-between; gap: 20px; max-width: 1200px; margin: 0 auto; }
 .logo { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 900; color: var(--navy); }
-.logo-icon { background: var(--navy); color: var(--white); width: 45px; height: 45px; border-radius: 12px; display: grid; place-items: center; }
-.search-bar { flex: 1; max-width: 600px; }
-.search-bar input { width: 100%; padding: 12px 20px; border: 1px solid var(--border); border-radius: 8px; outline: none; background: var(--bg-gray); }
-.search-bar input:focus { border-color: var(--light-blue); }
-.header-actions { display: flex; gap: 20px; font-size: 14px; color: var(--navy); font-weight: bold; }
+.logo-circle { background: var(--navy); color: var(--white); width: 45px; height: 45px; border-radius: 50%; display: grid; place-items: center; }
 
+/* جستجو */
+.search-container { flex: 1; max-width: 700px; display: flex; border: 2px solid var(--light-blue); border-radius: 8px; overflow: hidden; }
+.search-container select { background: var(--bg-gray); border: none; padding: 10px; outline: none; border-left: 1px solid var(--border); }
+.search-container input { flex: 1; border: none; padding: 10px 15px; outline: none; }
+.search-btn { background: var(--navy); color: white; border: none; padding: 0 20px; cursor: pointer; }
+.header-actions { display: flex; gap: 15px; font-size: 14px; color: var(--navy); font-weight: bold; align-items: center; }
+
+/* منو */
 nav { background: var(--white); border-top: 1px solid var(--border); padding: 0 20px; }
-.nav-links { max-width: 1200px; margin: 0 auto; display: flex; gap: 30px; padding: 15px 0; overflow-x: auto; }
-.nav-links a { font-size: 14px; font-weight: bold; color: var(--navy); white-space: nowrap; }
+.nav-links { max-width: 1200px; margin: 0 auto; display: flex; gap: 30px; padding: 12px 0; overflow-x: auto; }
+.nav-links a { font-size: 14px; font-weight: bold; color: var(--navy); }
 .nav-links a:hover { color: var(--light-blue); }
 
-main { max-width: 1200px; margin: 30px auto; padding: 0 20px; min-height: 60vh; }
+/* محتوای اصلی */
+main { max-width: 1200px; margin: 20px auto; padding: 0 20px; min-height: 60vh; }
+.section-title { font-size: 20px; color: var(--navy); margin-bottom: 20px; border-right: 4px solid var(--light-blue); padding-right: 10px; display: flex; justify-content: space-between; }
+.section-title a { font-size: 13px; color: var(--light-blue); }
 
-.hero { background: linear-gradient(135deg, var(--navy), #1e4b7a); color: white; padding: 50px 30px; border-radius: 15px; text-align: center; margin-bottom: 40px; }
-.hero h1 { font-size: 32px; margin-bottom: 15px; }
-.section-title { font-size: 20px; color: var(--navy); margin-bottom: 20px; border-right: 4px solid var(--light-blue); padding-right: 10px; }
-.cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 15px; margin-bottom: 40px; }
-.cat-card { background: white; padding: 20px; border-radius: 12px; text-align: center; border: 1px solid var(--border); transition: 0.3s; }
+/* دسته‌بندی‌ها */
+.cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 15px; margin-bottom: 40px; }
+.cat-card { background: white; padding: 15px 10px; border-radius: 12px; text-align: center; border: 1px solid var(--border); transition: 0.3s; }
 .cat-card:hover { transform: translateY(-5px); border-color: var(--light-blue); }
-.cat-card span { font-size: 14px; font-weight: bold; color: var(--navy); }
-.prod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
-.prod-card { background: white; border-radius: 12px; border: 1px solid var(--border); overflow: hidden; display: flex; flex-direction: column; }
-.prod-img { height: 200px; background: var(--bg-gray); display: grid; place-items: center; padding: 15px; }
+.cat-card img { width: 60px; height: 60px; object-fit: contain; margin-bottom: 10px; }
+.cat-card span { font-size: 13px; font-weight: bold; color: var(--navy); }
+
+/* محصولات */
+.prod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
+.prod-card { background: white; border-radius: 12px; border: 1px solid var(--border); overflow: hidden; display: flex; flex-direction: column; transition: 0.3s; }
+.prod-card:hover { box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+.prod-img { height: 180px; background: #fff; display: grid; place-items: center; padding: 15px; position: relative; }
 .prod-img img { max-height: 100%; max-width: 100%; object-fit: contain; }
+.badge-discount { position: absolute; top: 10px; right: 10px; background: #ef4444; color: white; padding: 2px 8px; border-radius: 5px; font-size: 11px; }
 .prod-info { padding: 15px; flex: 1; display: flex; flex-direction: column; }
-.prod-title { font-size: 14px; font-weight: bold; color: var(--navy); margin-bottom: 10px; height: 42px; overflow: hidden; }
-.prod-price { color: var(--light-blue); font-weight: bold; font-size: 18px; margin-top: auto; }
-.btn-add { background: var(--navy); color: white; border: none; padding: 12px; border-radius: 8px; width: 100%; margin-top: 15px; cursor: pointer; font-weight: bold; }
-.btn-add:hover { background: var(--light-blue); }
+.prod-title { font-size: 13px; font-weight: bold; color: var(--navy); margin-bottom: 10px; height: 40px; overflow: hidden; }
+.prod-price { color: var(--light-blue); font-weight: bold; font-size: 16px; margin-top: auto; }
+.prod-price del { color: #94a3b8; font-size: 12px; margin-right: 5px; }
+.btn-add { background: var(--bg-gray); color: var(--navy); border: 1px solid var(--border); padding: 8px; border-radius: 8px; width: 100%; margin-top: 10px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+.btn-add:hover { background: var(--navy); color: white; }
 
-.cart-table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; }
-.cart-table th, .cart-table td { padding: 15px; border-bottom: 1px solid var(--border); text-align: right; }
-.cart-total { background: white; padding: 20px; border-radius: 12px; margin-top: 20px; font-size: 18px; font-weight: bold; color: var(--navy); display: flex; justify-content: space-between; }
+/* فوتر */
+footer { background: var(--navy); color: white; padding: 40px 20px 20px; margin-top: 50px; }
+.footer-grid { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 30px; margin-bottom: 30px; }
+.footer-col h4 { color: var(--light-blue); margin-bottom: 15px; }
+.footer-col a { display: block; color: #cbd5e1; font-size: 13px; margin-bottom: 8px; }
+.copyright { text-align: center; border-top: 1px solid #1e3a5f; padding-top: 20px; font-size: 13px; color: #94a3b8; }
 
-footer { background: var(--navy); color: white; padding: 40px 20px; margin-top: 50px; text-align: center; }
+/* منوی موبایل پایین */
+.mobile-nav { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid var(--border); z-index: 100; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); }
+.mobile-nav-items { display: flex; justify-content: space-around; padding: 10px 0; }
+.mobile-nav-items a { display: flex; flex-direction: column; align-items: center; font-size: 11px; color: var(--navy); gap: 5px; }
+.mobile-nav-items i { font-size: 20px; }
+
+@media (max-width: 768px) {
+    .mobile-nav { display: block; }
+    .header-main { flex-wrap: wrap; }
+    .search-container { order: 3; min-width: 100%; }
+    .nav-links { display: none; } /* در موبایل منو مخفی میشه و از پایین استفاده میشه */
+    .header-actions span { display: none; }
+}
