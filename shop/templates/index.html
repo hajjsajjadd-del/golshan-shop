@@ -1,72 +1,151 @@
 {% extends 'base.html' %}
 {% load static %}
-
 {% block content %}
 
-<!-- بنر اصلی -->
-<div style="background: linear-gradient(135deg, var(--navy), #1e4b7a); border-radius: 15px; padding: 40px; color: white; text-align: center; margin-bottom: 30px;">
-    <h1 style="font-size: 28px; margin-bottom: 10px;">قطعه مناسب را با اطمینان پیدا کنید</h1>
-    <p style="font-size: 14px; opacity: 0.9;">فروشگاه تخصصی برق و الکترونیک خودرو گلشن - ارسال به سراسر کشور</p>
-</div>
+<!-- بنر اصلی (هیرو) -->
+<section class="hero">
+    <div class="hero-content">
+        <h1>قطعه مناسب را با اطمینان پیدا کنید</h1>
+        <p>فروشگاه تخصصی برق و الکترونیک خودرو گلشن - ارسال به سراسر کشور</p>
+        <form action="{% url 'shop' %}" method="GET" class="hero-search">
+            <input type="text" name="q" placeholder="چه قطعه‌ای نیاز دارید؟ (نام یا کد فنی)">
+            <button type="submit">جستجو</button>
+        </form>
+    </div>
+</section>
 
 <!-- دسته‌بندی‌ها -->
-<h2 class="section-title">دسته‌بندی قطعات <a href="{% url 'shop' %}">مشاهده همه</a></h2>
-<div class="cat-grid">
-    {% for cat in categories %}
-    <a href="{% url 'shop' %}?category={{ cat.id }}" class="cat-card">
-        {% if cat.image %}
-            <img src="{{ cat.image.url }}" alt="{{ cat.name }}">
-        {% else %}
-            <i class="fa-solid fa-gear" style="font-size: 40px; color: var(--navy); margin-bottom: 10px;"></i>
-        {% endif %}
-        <span>{{ cat.name }}</span>
-    </a>
-    {% endfor %}
-</div>
-
-<!-- پیشنهاد ویژه (اسلایدر ساده) -->
-<h2 class="section-title">پیشنهاد ویژه <a href="{% url 'shop' %}?on_sale=on">مشاهده همه</a></h2>
-<div class="prod-grid">
-    {% for product in featured_products %}
-    <div class="prod-card">
-        <a href="{% url 'product_detail' product.slug %}">
-            <div class="prod-img">
-                {% if product.discount_percent > 0 %}
-                    <span class="badge-discount">{{ product.discount_percent }}%</span>
-                {% endif %}
-                <img src="{{ product.main_image.url }}" alt="{{ product.name }}">
-            </div>
-        </a>
-        <div class="prod-info">
-            <a href="{% url 'product_detail' product.slug %}"><h3 class="prod-title">{{ product.name }}</h3></a>
-            <div class="prod-price">
-                {% if product.discount_price %}
-                    <del>{{ product.price }}</del>
-                    {{ product.final_price }} تومان
-                {% else %}
-                    {{ product.price }} تومان
-                {% endif %}
-            </div>
-            <a href="{% url 'add_to_cart' product.id %}" class="btn-add"><i class="fa-solid fa-cart-plus"></i> افزودن به سبد</a>
-        </div>
+<section class="container section">
+    <div class="section-header">
+        <h2>دسته‌بندی قطعات</h2>
+        <a href="{% url 'shop' %}">مشاهده همه <i class="fa-solid fa-arrow-left"></i></a>
     </div>
-    {% empty %}
-        <p>محصولی برای نمایش وجود ندارد.</p>
-    {% endfor %}
-</div>
+    <div class="categories-grid">
+        {% for cat in categories %}
+        <a href="{% url 'shop' %}?category={{ cat.id }}" class="cat-card">
+            <div class="cat-icon-wrap">
+                {% if cat.image %}
+                    <img src="{{ cat.image.url }}" alt="{{ cat.name }}">
+                {% else %}
+                    <i class="fa-solid fa-gear"></i>
+                {% endif %}
+            </div>
+            <span>{{ cat.name }}</span>
+        </a>
+        {% empty %}
+            <p style="color: var(--muted); grid-column: 1/-1; text-align: center;">در حال بارگذاری دسته‌بندی‌ها...</p>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- پیشنهاد ویژه (کاروسل) -->
+<section class="container section" style="background: var(--white); border-radius: 24px; padding: 30px; box-shadow: var(--shadow-sm); border: 1px solid var(--border);">
+    <div class="section-header">
+        <h2><i class="fa-solid fa-bolt" style="color:var(--blue); margin-left: 8px;"></i> پیشنهاد ویژه</h2>
+        <a href="{% url 'shop' %}?on_sale=on">مشاهده همه <i class="fa-solid fa-arrow-left"></i></a>
+    </div>
+    <div class="carousel-wrapper">
+        {% for product in featured_products %}
+        <div class="prod-card">
+            <a href="{% url 'product_detail' product.slug %}">
+                <div class="prod-img">
+                    {% if product.discount_percent > 0 %}
+                        <span class="badge-discount">{{ product.discount_percent }}% تخفیف</span>
+                    {% endif %}
+                    <img src="{{ product.main_image.url }}" alt="{{ product.name }}">
+                </div>
+            </a>
+            <div class="prod-info">
+                <a href="{% url 'product_detail' product.slug %}"><h3 class="prod-title">{{ product.name }}</h3></a>
+                <p class="prod-desc">{{ product.description|truncatechars:40 }}</p>
+                <div class="prod-price">
+                    {% if product.discount_price %}
+                        <del>{{ product.price }} تومان</del>
+                        <span class="new-price">{{ product.final_price }} تومان</span>
+                    {% else %}
+                        <span class="new-price">{{ product.price }} تومان</span>
+                    {% endif %}
+                </div>
+                <a href="{% url 'add_to_cart' product.id %}" class="btn-add"><i class="fa-solid fa-cart-plus"></i> افزودن به سبد</a>
+            </div>
+        </div>
+        {% empty %}
+            <p style="color: var(--muted);">هنوز محصول ویژه‌ای ثبت نشده است.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- تایمر پیشنهاد ویژه -->
+<section class="container section">
+    <div class="timer-box">
+        <div class="timer-text">
+            <h3>پیشنهاد شگفت‌انگیز!</h3>
+            <p>تخفیف‌های ویژه فقط تا پایان امروز</p>
+        </div>
+        <div class="timer-clock" id="countdown">
+            <div><span>00</span><small>ثانیه</small></div> :
+            <div><span>00</span><small>دقیقه</small></div> :
+            <div><span>00</span><small>ساعت</small></div> :
+            <div><span>01</span><small>روز</small></div>
+        </div>
+        <a href="{% url 'shop' %}" class="btn-timer">مشاهده همه</a>
+    </div>
+</section>
+
+<!-- درباره فروشگاه -->
+<section class="container section">
+    <div class="about-box">
+        <h2>درباره فروشگاه گلشن</h2>
+        <p>ما با سال‌ها تجربه در زمینه تامین قطعات برقی خودرو، بهترین کیفیت را با ضمانت اصالت به شما ارائه می‌دهیم. هدف ما جلب رضایت شما و ارائه قطعات اصل به بازار است. تمام محصولات ما با گارانتی معتبر و امکان بازگشت کالا ارائه می‌شوند.</p>
+    </div>
+</section>
 
 <!-- برندها -->
-<h2 class="section-title">برندهای معتبر</h2>
-<div style="display: flex; gap: 20px; flex-wrap: wrap; background: white; padding: 20px; border-radius: 12px; border: 1px solid var(--border); justify-content: center;">
-    {% for brand in brands %}
-        <div style="text-align: center;">
-            {% if brand.logo %}
-                <img src="{{ brand.logo.url }}" alt="{{ brand.name }}" style="max-height: 50px; filter: grayscale(100%); transition: 0.3s;" onmouseover="this.style.filter='grayscale(0%)'" onmouseout="this.style.filter='grayscale(100%)'">
-            {% else %}
-                <span style="font-weight: bold; color: var(--navy);">{{ brand.name }}</span>
-            {% endif %}
-        </div>
-    {% endfor %}
-</div>
+<section class="container section">
+    <div class="section-header">
+        <h2>برترین برندها</h2>
+    </div>
+    <div class="brands-grid">
+        {% for brand in brands %}
+            <div class="brand-item">
+                {% if brand.logo %}
+                    <img src="{{ brand.logo.url }}" alt="{{ brand.name }}">
+                {% else %}
+                    <span style="font-weight:bold; color:var(--navy); font-size:16px;">{{ brand.name }}</span>
+                {% endif %}
+            </div>
+        {% empty %}
+            <p style="color: var(--muted);">برندی برای نمایش وجود ندارد.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<script>
+    // اسکریپت تایمر
+    let countDownDate = new Date();
+    countDownDate.setDate(countDownDate.getDate() + 1); // 1 روز جلوتر
+
+    let x = setInterval(function() {
+        let now = new Date().getTime();
+        let distance = countDownDate - now;
+
+        let days = Math.floor(distance / (1000 * 60 * 60 * 24));
+        let hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        let minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        let seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+        document.getElementById("countdown").innerHTML = `
+            <div><span>${seconds < 10 ? '0' + seconds : seconds}</span><small>ثانیه</small></div> :
+            <div><span>${minutes < 10 ? '0' + minutes : minutes}</span><small>دقیقه</small></div> :
+            <div><span>${hours < 10 ? '0' + hours : hours}</span><small>ساعت</small></div> :
+            <div><span>${days < 10 ? '0' + days : days}</span><small>روز</small></div>
+        `;
+
+        if (distance < 0) {
+            clearInterval(x);
+            document.getElementById("countdown").innerHTML = "زمان تمام شد!";
+        }
+    }, 1000);
+</script>
 
 {% endblock %}
