@@ -1,1 +1,34 @@
-{% extends 'shop/base.html' %}{% block content %}<section class="success-card"><div class="success-icon">✓</div><h1>سفارش شما ثبت شد</h1><p>شماره سفارش: <b>#{{ order.id }}</b></p><p>برای هماهنگی پرداخت و ارسال، فروشگاه با شما تماس خواهد گرفت.</p><a class="btn" href="{% url 'shop:home' %}">بازگشت به فروشگاه</a></section>{% endblock %}
+{% extends 'base.html' %}
+
+{% block title %}سفارش با موفقیت ثبت شد | گلشن{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="table-card" style="text-align:center;padding:44px 20px;">
+        <div style="width:70px;height:70px;border-radius:50%;background:#dcfce7;color:#166534;display:grid;place-items:center;font-size:2rem;margin:0 auto 14px;">✓</div>
+        <h1 style="font-size:1.4rem;margin-bottom:10px;color:#0f172a;">سفارش شما با موفقیت ثبت شد</h1>
+        <p style="color:#64748b;margin-bottom:20px;">
+            شماره پیگیری سفارش: <strong>#{{ order.id }}</strong><br>
+            کارشناسان فروشگاه گلشن برای تأیید نهایی و ارسال قطعه با شما تماس می‌گیرند.
+        </p>
+
+        <div style="max-width:520px;margin:0 auto 20px;text-align:right;background:#f8fafc;border:1px solid #e2e8f0;padding:16px;border-radius:14px;font-size:0.9rem;">
+            <div><strong>نام گیرنده:</strong> {{ order.full_name }}</div>
+            <div><strong>شماره تماس:</strong> {{ order.phone }}</div>
+            <div><strong>آدرس:</strong> {{ order.address }}</div>
+            <div><strong>مبلغ کل:</strong> {{ order.total_price }} تومان</div>
+        </div>
+
+        <div style="max-width:520px;margin:0 auto 22px;text-align:right;">
+            {% for item in order.items.all %}
+                <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed #e2e8f0;font-size:0.88rem;">
+                    <span>{{ item.product_name }} × {{ item.quantity }}</span>
+                    <span>{{ item.subtotal }} تومان</span>
+                </div>
+            {% endfor %}
+        </div>
+
+        <a href="{% url 'shop:shop' %}" class="btn btn-navy">بازگشت به فروشگاه</a>
+    </div>
+</section>
+{% endblock %}
