@@ -1,26 +1,71 @@
 {% extends 'base.html' %}
+
+{% block title %}سبد خرید | گلشن{% endblock %}
+
 {% block content %}
-<h2 class="section-title">سبد خرید</h2>
-{% if cart %}
-<table style="width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden;">
-    <tr style="background: var(--bg-gray);"><th style="padding: 15px;">محصول</th><th style="padding: 15px;">قیمت</th><th style="padding: 15px;">تعداد</th><th style="padding: 15px;">عملیات</th></tr>
-    {% for pid, item in cart.items %}
-    <tr style="border-bottom: 1px solid var(--border); text-align: center;">
-        <td style="padding: 15px;">{{ item.name }}</td>
-        <td style="padding: 15px;">{{ item.price }} تومان</td>
-        <td style="padding: 15px;">{{ item.quantity }}</td>
-        <td style="padding: 15px;"><a href="{% url 'remove_from_cart' pid %}" style="color: red;">حذف</a></td>
-    </tr>
-    {% endfor %}
-</table>
-<div style="background: white; padding: 20px; margin-top: 20px; border-radius: 12px; display: flex; justify-content: space-between; font-weight: bold; font-size: 18px;">
-    <span>جمع کل:</span>
-    <span>{{ total }} تومان</span>
-</div>
-<div style="text-align: left; margin-top: 20px;">
-    <a href="{% url 'checkout' %}" style="background: var(--navy); color: white; padding: 15px 40px; border-radius: 8px; text-decoration: none; font-weight: bold;">ادامه و تسویه حساب</a>
-</div>
-{% else %}
-<p style="text-align: center; padding: 50px;">سبد خرید شما خالی است.</p>
-{% endif %}
+<section class="section">
+    <div class="section-head">
+        <h2 class="section-title">سبد خرید شما</h2>
+        <a href="{% url 'shop:shop' %}" class="section-more">ادامه خرید قطعات</a>
+    </div>
+
+    {% if cart_items %}
+        <div class="table-card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>قطعه برقی</th>
+                        <th>قیمت واحد</th>
+                        <th>تعداد</th>
+                        <th>جمع ردیف</th>
+                        <th>عملیات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in cart_items %}
+                        <tr>
+                            <td>
+                                <a href="{{ item.product.get_absolute_url }}" style="font-weight:700;color:#0f172a;">
+                                    {{ item.product.name }}
+                                </a>
+                                <div style="font-size:0.78rem;color:#64748b;">
+                                    {{ item.product.brand }} {% if item.product.part_number %} | کد: {{ item.product.part_number }}{% endif %}
+                                </div>
+                            </td>
+                            <td>{{ item.product.final_price }} تومان</td>
+                            <td>
+                                <form action="{% url 'shop:update_cart' item.product.id %}" method="post" class="qty-controls">
+                                    {% csrf_token %}
+                                    <button type="submit" name="action" value="decrease" class="qty-btn">−</button>
+                                    <span style="min-width:24px;text-align:center;font-weight:700;">{{ item.quantity }}</span>
+                                    <button type="submit" name="action" value="increase" class="qty-btn">+</button>
+                                </form>
+                            </td>
+                            <td style="font-weight:800;color:#0f172a;">{{ item.subtotal }} تومان</td>
+                            <td>
+                                <form action="{% url 'shop:update_cart' item.product.id %}" method="post">
+                                    {% csrf_token %}
+                                    <button type="submit" name="action" value="remove" class="btn btn-light" style="padding:6px 12px;font-size:0.8rem;">حذف</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:22px;flex-wrap:wrap;gap:12px;">
+                <div style="font-size:1.1rem;font-weight:800;color:#0f172a;">
+                    مبلغ قابل پرداخت:
+                    <span style="color:#1d4ed8;">{{ cart_total_price }} تومان</span>
+                </div>
+                <a href="{% url 'shop:checkout' %}" class="btn btn-primary">ادامه و ثبت سفارش</a>
+            </div>
+        </div>
+    {% else %}
+        <div class="table-card" style="text-align:center;padding:46px 20px;">
+            <p style="margin-bottom:16px;color:#64748b;">سبد خرید شما در حال حاضر خالی است.</p>
+            <a href="{% url 'shop:shop' %}" class="btn btn-navy">مشاهده قطعات برق خودرو</a>
+        </div>
+    {% endif %}
+</section>
 {% endblock %}
