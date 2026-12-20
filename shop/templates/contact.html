@@ -1,12 +1,36 @@
 {% extends 'base.html' %}
+
+{% block title %}تماس با ما | گلشن{% endblock %}
+
 {% block content %}
-<h2 class="section-title">تماس با ما</h2>
-<div style="background: white; padding: 30px; border-radius: 12px;">
-    <p style="margin-bottom: 20px; color: #475569;">در صورت داشتن هرگونه سوال، انتقاد یا پیشنهاد، می‌توانید از راه‌های ارتباطی زیر با ما در تماس باشید:</p>
-    <div style="display: flex; flex-direction: column; gap: 15px;">
-        <div style="background: var(--bg-gray); padding: 15px; border-radius: 8px;"><i class="fa-solid fa-phone" style="color: var(--navy); margin-left: 10px;"></i> <strong>تلفن:</strong> ۰۹۱۲۳۴۵۶۷۸۹</div>
-        <div style="background: var(--bg-gray); padding: 15px; border-radius: 8px;"><i class="fa-solid fa-envelope" style="color: var(--navy); margin-left: 10px;"></i> <strong>ایمیل:</strong> info@golshan.com</div>
-        <div style="background: var(--bg-gray); padding: 15px; border-radius: 8px;"><i class="fa-solid fa-location-dot" style="color: var(--navy); margin-left: 10px;"></i> <strong>آدرس:</strong> خراسان جنوبی، طبس، فاز دو، ادب ۴</div>
+<section class="section">
+    <div class="section-head">
+        <h2 class="section-title">تماس و استعلام قطعه برقی</h2>
     </div>
-</div>
+
+    <div class="checkout-grid">
+        <div class="table-card">
+            <form method="post">
+                {% csrf_token %}
+                {% for field in form %}
+                    <div class="form-group">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                    </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-primary">ارسال پیام به پشتیبانی فنی</button>
+            </form>
+        </div>
+
+        <div class="table-card">
+            <h3 style="margin-bottom:14px;color:#0f172a;">راه‌های ارتباطی</h3>
+            <p style="margin-bottom:9px;">📞 تلفن پشتیبانی: <strong dir="ltr">021-12345678</strong></p>
+            <p style="margin-bottom:9px;">📱 واتساپ / تلگرام: <strong dir="ltr">0912-000-0000</strong></p>
+            <p style="margin-bottom:9px;">🕒 ساعت پاسخگویی: شنبه تا پنجشنبه ۹ صبح تا ۷ عصر</p>
+            <p style="color:#64748b;font-size:0.88rem;margin-top:14px;">
+                اگر کد فنی قطعه یا مدل دقیق خودرو را نمی‌دانید، در پیام خود بنویسید تا کارشناسان برق خودرو گلشن قطعه سازگار را معرفی کنند.
+            </p>
+        </div>
+    </div>
+</section>
 {% endblock %}
