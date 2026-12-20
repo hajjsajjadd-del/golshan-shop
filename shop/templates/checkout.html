@@ -1,15 +1,46 @@
 {% extends 'base.html' %}
+
+{% block title %}تکمیل سفارش | گلشن{% endblock %}
+
 {% block content %}
-<h2 class="section-title">تسویه حساب</h2>
-<form method="POST" style="background: white; padding: 30px; border-radius: 12px; display: grid; gap: 15px;">
-    {% csrf_token %}
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
-        <input type="text" name="fname" placeholder="نام" required style="padding: 12px; border: 1px solid var(--border); border-radius: 8px;">
-        <input type="text" name="lname" placeholder="نام خانوادگی" required style="padding: 12px; border: 1px solid var(--border); border-radius: 8px;">
+<section class="section">
+    <div class="section-head">
+        <h2 class="section-title">اطلاعات گیرنده و ثبت سفارش</h2>
+        <a href="{% url 'shop:cart' %}" class="section-more">بازگشت به سبد خرید</a>
     </div>
-    <input type="text" name="phone" placeholder="شماره تماس" required style="padding: 12px; border: 1px solid var(--border); border-radius: 8px;">
-    <textarea name="address" placeholder="آدرس دقیق" required rows="3" style="padding: 12px; border: 1px solid var(--border); border-radius: 8px;"></textarea>
-    <div style="font-size: 20px; font-weight: bold; color: var(--navy); margin-top: 10px;">مبلغ کل: {{ total }} تومان</div>
-    <button type="submit" style="background: var(--navy); color: white; border: none; padding: 15px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 18px;">ثبت سفارش</button>
-</form>
+
+    <div class="checkout-grid">
+        <div class="table-card">
+            <form method="post">
+                {% csrf_token %}
+                {% for field in form %}
+                    <div class="form-group">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                            <div style="color:#dc2626;font-size:0.82rem;margin-top:4px;">{{ field.errors }}</div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-primary btn-block" style="margin-top:8px;">
+                    نهایی‌سازی و ثبت سفارش
+                </button>
+            </form>
+        </div>
+
+        <div class="table-card">
+            <h3 style="margin-bottom:14px;color:#0f172a;">خلاصه قطعات سفارش</h3>
+            {% for item in items %}
+                <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #e2e8f0;font-size:0.9rem;">
+                    <span>{{ item.product.name }} × {{ item.quantity }}</span>
+                    <strong>{{ item.subtotal }} تومان</strong>
+                </div>
+            {% endfor %}
+            <div style="display:flex;justify-content:space-between;margin-top:16px;font-weight:800;font-size:1.06rem;">
+                <span>جمع کل:</span>
+                <span style="color:#1d4ed8;">{{ total_price }} تومان</span>
+            </div>
+        </div>
+    </div>
+</section>
 {% endblock %}
