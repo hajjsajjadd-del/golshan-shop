@@ -1,119 +1,203 @@
+from urllib.parse import quote
+
+from django.conf import settings
 from django.db import models
+from django.urls import reverse
 from django.utils.text import slugify
-from django.contrib.auth.models import User
+
 
 class Category(models.Model):
-    name = models.CharField(max_length=100, verbose_name="نام دسته‌بندی")
-    slug = models.SlugField(unique=True, allow_unicode=True)
-    parent = models.ForeignKey('self', on_delete=models.CASCADE, null=True, blank=True, related_name='subcategories')
-    image = models.ImageField(upload_to='categories/', blank=True, null=True, verbose_name="تصویر دسته")
-    
-    class Meta:
-        verbose_name = "دسته‌بندی"
-        verbose_name_plural = "دسته‌بندی‌ها"
-    def __str__(self): return self.name
-
-class Brand(models.Model):
-    name = models.CharField(max_length=100, verbose_name="نام برند")
-    logo = models.ImageField(upload_to='brands/', blank=True, null=True)
-    
-    class Meta:
-        verbose_name = "برند"
-        verbose_name_plural = "برندها"
-    def __str__(self): return self.name
-
-class CarModel(models.Model):
-    brand = models.CharField(max_length=50, verbose_name="برند خودرو")
-    model_name = models.CharField(max_length=50, verbose_name="مدل خودرو")
-    year = models.CharField(max_length=50, verbose_name="سال ساخت", blank=True, null=True)
-    
-    class Meta:
-        verbose_name = "مدل خودرو"
-        verbose_name_plural = "مدل‌های خودرو"
-    def __str__(self): return f"{self.brand} {self.model_name} ({self.year})"
-
-class Product(models.Model):
-    name = models.CharField(max_length=200, verbose_name="نام محصول")
-    slug = models.SlugField(unique=True, allow_unicode=True, blank=True)
-    category = models.ForeignKey(Category, on_delete=models.CASCADE, related_name='products', verbose_name="دسته‌بندی")
-    brand = models.ForeignKey(Brand, on_delete=models.SET_NULL, null=True, blank=True, verbose_name="برند")
-    
-    oem_code = models.CharField(max_length=100, blank=True, null=True, verbose_name="کد فنی / OEM")
-    description = models.TextField(verbose_name="توضیحات")
-    specs = models.TextField(blank=True, null=True, verbose_name="مشخصات فنی")
-    
-    price = models.DecimalField(max_digits=12, decimal_places=0, verbose_name="قیمت اصلی (تومان)")
-    discount_price = models.DecimalField(max_digits=12, decimal_places=0, null=True, blank=True, verbose_name="قیمت با تخفیف")
-    stock = models.IntegerField(default=0, verbose_name="موجودی انبار")
-    is_featured = models.BooleanField(default=False, verbose_name="پیشنهاد ویژه")
-    
-    main_image = models.ImageField(upload_to='products/', verbose_name="تصویر اصلی")
-    compatible_cars = models.ManyToManyField(CarModel, blank=True, related_name='compatible_products', verbose_name="خودروهای سازگار")
-    
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    name = models.CharField('نام دسته‌بندی', max_length=120)
+    slug = models.SlugField('اسلاگ', max_length=140, unique=True, blank=True)
+    description = models.TextField('توضیحات', blank=True)
+    icon = models.CharField('آیکون', max_length=50, blank=True, default='⚡')
 
     class Meta:
-        verbose_name = "محصول"
-        verbose_name_plural = "محصولات"
+        verbose_name = 'دسته‌بندی'
+        verbose_name_plural = 'دسته‌بندی‌ها'
+        ordering = ['name']
+
+    def __str__(self):
+        return self.name
 
     def save(self, *args, **kwargs):
         if not self.slug:
             self.slug = slugify(self.name, allow_unicode=True)
         super().save(*args, **kwargs)
 
-    def __str__(self): return self.name
-        
+    def get_absolute_url(self):
+        return reverse('shop:category_detail', kwargs={'slug': self.slug})
+
+
+class CarModel(models.Model):
+    name = models.CharField('نام خودرو', max_length=120)
+    slug = models.SlugField('اسلاگ', max_length=140, unique=True, blank=True)
+    brand = models.CharField('شرکت سازنده', max_length=100, default='ایران‌خودرو / سایپا')
+
+    class Meta:
+        verbose_name = 'مدل خودرو'
+        verbose_name_plural = 'مدل‌های خودرو'
+        ordering = ['name']
+
+    def __str__(self):
+        return f"{self.name} ({self.brand})"
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.name, allow_unicode=True)
+        super().save(*args, **kwargs)
+
+
+class Product(models.Model):
+    category = models.ForeignKey(
+        Category,
+        on_delete=models.CASCADE,
+        related_name='products',
+        verbose_name='دسته‌بندی'
+    )
+    car_models = models.ManyToManyField(
+        CarModel,
+        related_name='products',
+        blank=True,
+        verbose_name='خودروهای سازگار'
+    )
+    name = models.CharField('نام قطعه', max_length=200)
+    slug = models.SlugField('اسلاگ', max_length=220, unique=True, blank=True)
+    part_number = models.CharField('کد فنی قطعه', max_length=100, blank=True)
+    brand = models.CharField('برند سازنده', max_length=100, default='اصلی')
+    price = models.PositiveIntegerField('قیمت (تومان)')
+    discount_price = models.PositiveIntegerField('قیمت با تخفیف (تومان)', null=True, blank=True)
+    stock = models.PositiveIntegerField('موجودی انبار', default=10)
+    low_stock_limit = models.PositiveIntegerField(
+        'حد هشدار کمبود موجودی',
+        default=getattr(settings, 'LOW_STOCK_THRESHOLD', 5)
+    )
+    short_description = models.CharField('توضیح کوتاه', max_length=255, blank=True)
+    description = models.TextField('توضیحات کامل', blank=True)
+    image = models.ImageField('تصویر', upload_to='products/', blank=True, null=True)
+    image_url = models.URLField('لینک تصویر خارجی', blank=True)
+    is_active = models.BooleanField('فعال', default=True)
+    is_featured = models.BooleanField('ویژه', default=False)
+    created_at = models.DateTimeField('تاریخ ایجاد', auto_now_add=True)
+    updated_at = models.DateTimeField('آخرین بروزرسانی', auto_now=True)
+
+    class Meta:
+        verbose_name = 'محصول'
+        verbose_name_plural = 'محصولات'
+        ordering = ['-is_featured', '-created_at']
+
+    def __str__(self):
+        return self.name
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.name, allow_unicode=True)
+        super().save(*args, **kwargs)
+
+    def get_absolute_url(self):
+        return reverse('shop:product_detail', kwargs={'slug': self.slug})
+
     @property
     def final_price(self):
-        return self.discount_price if self.discount_price else self.price
-    
+        if self.discount_price and self.discount_price < self.price:
+            return self.discount_price
+        return self.price
+
+    @property
+    def has_discount(self):
+        return bool(self.discount_price and self.discount_price < self.price)
+
     @property
     def discount_percent(self):
-        if self.discount_price:
+        if self.has_discount and self.price > 0:
             return int(((self.price - self.discount_price) / self.price) * 100)
         return 0
 
-class ProductImage(models.Model):
-    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='gallery')
-    image = models.ImageField(upload_to='products/gallery/')
-    alt_text = models.CharField(max_length=100, blank=True)
+    @property
+    def in_stock(self):
+        return self.stock > 0
 
-    class Meta:
-        verbose_name = "تصویر محصول"
-        verbose_name_plural = "گالری تصاویر"
+    @property
+    def is_low_stock(self):
+        return 0 < self.stock <= self.low_stock_limit
+
+    @property
+    def stock_status_label(self):
+        if self.stock == 0:
+            return 'ناموجود'
+        if self.is_low_stock:
+            return f'تنها {self.stock} عدد باقی‌مانده'
+        return f'موجود در انبار ({self.stock} عدد)'
+
+    @property
+    def display_image(self):
+        if self.image:
+            return self.image.url
+        if self.image_url:
+            return self.image_url
+        title = quote(self.name[:24])
+        sub = quote(self.category.name[:20] if self.category_id else 'قطعه برقی')
+        svg = (
+            "data:image/svg+xml;utf8,"
+            "<svg xmlns='http://www.w3.org/2000/svg' width='600' height='420' viewBox='0 0 600 420'>"
+            "<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>"
+            "<stop offset='0%' stop-color='%230f172a'/><stop offset='100%' stop-color='%231e3a8a'/>"
+            "</linearGradient></defs>"
+            "<rect width='600' height='420' fill='url(%23g)'/>"
+            "<circle cx='520' cy='70' r='120' fill='%23ffffff' fill-opacity='0.06'/>"
+            "<circle cx='80' cy='360' r='140' fill='%233b82f6' fill-opacity='0.15'/>"
+            "<rect x='190' y='95' width='220' height='150' rx='24' fill='%23ffffff' fill-opacity='0.12' stroke='%2393c5fd' stroke-width='3'/>"
+            "<text x='300' y='155' text-anchor='middle' fill='%23ffffff' font-size='42' font-family='Tahoma'>⚡</text>"
+            "<text x='300' y='200' text-anchor='middle' fill='%23dbeafe' font-size='18' font-family='Tahoma'>" + sub + "</text>"
+            "<text x='300' y='300' text-anchor='middle' fill='%23ffffff' font-size='22' font-weight='bold' font-family='Tahoma'>" + title + "</text>"
+            "<text x='300' y='338' text-anchor='middle' fill='%2393c5fd' font-size='15' font-family='Tahoma'>قطعات برق خودرو گلشن</text>"
+            "</svg>"
+        )
+        return svg
+
 
 class Order(models.Model):
-    STATUS_CHOICES = (
-        ('pending', 'در انتظار پرداخت'),
-        ('paid', 'پرداخت شده'),
-        ('processing', 'در حال آماده‌سازی'),
+    STATUS_CHOICES = [
+        ('pending', 'در انتظار بررسی'),
+        ('processing', 'در حال پردازش'),
         ('shipped', 'ارسال شده'),
         ('delivered', 'تحویل شده'),
-        ('canceled', 'لغو شده'),
-    )
-    user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, verbose_name="کاربر")
-    first_name = models.CharField(max_length=50, verbose_name="نام")
-    last_name = models.CharField(max_length=50, verbose_name="نام خانوادگی")
-    phone = models.CharField(max_length=15, verbose_name="شماره تماس")
-    address = models.TextField(verbose_name="آدرس دقیق")
-    postal_code = models.CharField(max_length=10, blank=True, null=True, verbose_name="کد پستی")
-    
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending', verbose_name="وضعیت")
-    total_price = models.DecimalField(max_digits=12, decimal_places=0, verbose_name="مبلغ کل")
-    tracking_code = models.CharField(max_length=50, blank=True, null=True, verbose_name="کد رهگیری پستی")
-    
-    created_at = models.DateTimeField(auto_now_add=True, verbose_name="تاریخ ثبت")
+        ('cancelled', 'لغو شده'),
+    ]
+
+    full_name = models.CharField('نام و نام خانوادگی', max_length=150)
+    phone = models.CharField('شماره تماس', max_length=20)
+    address = models.TextField('آدرس کامل')
+    postal_code = models.CharField('کد پستی', max_length=20, blank=True)
+    note = models.CharField('یادداشت', max_length=255, blank=True)
+    total_price = models.PositiveIntegerField('مبلغ کل (تومان)')
+    status = models.CharField('وضعیت سفارش', max_length=20, choices=STATUS_CHOICES, default='pending')
+    is_paid = models.BooleanField('پرداخت شده', default=False)
+    created_at = models.DateTimeField('تاریخ ثبت', auto_now_add=True)
 
     class Meta:
-        verbose_name = "سفارش"
-        verbose_name_plural = "سفارشات"
-    def __str__(self): return f"سفارش {self.id} - {self.first_name} {self.last_name}"
+        verbose_name = 'سفارش'
+        verbose_name_plural = 'سفارش‌ها'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"سفارش #{self.id} - {self.full_name}"
+
 
 class OrderItem(models.Model):
-    order = models.ForeignKey(Order, related_name='items', on_delete=models.CASCADE, verbose_name="سفارش")
-    product = models.ForeignKey(Product, on_delete=models.CASCADE, verbose_name="محصول")
-    price = models.DecimalField(max_digits=12, decimal_places=0, verbose_name="قیمت واحد")
-    quantity = models.PositiveIntegerField(default=1, verbose_name="تعداد")
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='items', verbose_name='سفارش')
+    product = models.ForeignKey(Product, on_delete=models.SET_NULL, null=True, verbose_name='محصول')
+    product_name = models.CharField('نام محصول', max_length=200)
+    price = models.PositiveIntegerField('قیمت واحد (تومان)')
+    quantity = models.PositiveIntegerField('تعداد', default=1)
 
-    def __str__(self): return f"{self.product.name} x {self.quantity}"
+    class Meta:
+        verbose_name = 'آیتم سفارش'
+        verbose_name_plural = 'آیتم‌های سفارش'
+
+    def __str__(self):
+        return f"{self.product_name} × {self.quantity}"
+
+    @property
+    def subtotal(self):
+        return self.price * self.quantity
