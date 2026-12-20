@@ -1,0 +1,192 @@
+{% extends "admin/index.html" %}
+{% load i18n %}
+
+{% block content %}
+{% if admin_dashboard %}
+<div id="content-main" style="direction:rtl;font-family:Tahoma,sans-serif;">
+
+    <style>
+        .gl-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; margin-bottom:22px; }
+        .gl-card { border-radius:14px; padding:16px 18px; color:#fff; box-shadow:0 8px 20px rgba(15,23,42,.08); }
+        .gl-card h4 { margin:0 0 6px; font-size:13px; opacity:.88; font-weight:normal; }
+        .gl-card .val { font-size:26px; font-weight:bold; line-height:1.3; }
+        .gl-card a { color:#fff; text-decoration:underline; font-size:12px; display:inline-block; margin-top:6px; }
+        .gl-navy { background:linear-gradient(135deg,#0f172a,#1e3a8a); }
+        .gl-blue { background:linear-gradient(135deg,#1d4ed8,#3b82f6); }
+        .gl-warn { background:linear-gradient(135deg,#b45309,#f59e0b); color:#fff; }
+        .gl-danger { background:linear-gradient(135deg,#991b1b,#dc2626); }
+        .gl-green { background:linear-gradient(135deg,#166534,#16a34a); }
+        .gl-panel { background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:18px; margin-bottom:18px; }
+        .gl-panel h3 { margin:0 0 12px; color:#0f172a; font-size:15px; }
+        .gl-table { width:100%; border-collapse:collapse; }
+        .gl-table th, .gl-table td { padding:9px 8px; border-bottom:1px solid #e2e8f0; text-align:right; font-size:13px; }
+        .gl-table th { background:#f8fafc; color:#334155; }
+        .gl-pill { padding:3px 9px; border-radius:999px; font-size:12px; font-weight:bold; display:inline-block; }
+        .gl-low { background:#fef3c7; color:#92400e; }
+        .gl-out { background:#fee2e2; color:#991b1b; }
+        .gl-ok { background:#dcfce7; color:#166534; }
+    </style>
+
+    <!-- کارت‌های آمار کلی و کمبود موجودی -->
+    <div class="gl-grid">
+        <div class="gl-card gl-warn">
+            <h4>⚠ کالاهای کم‌موجود (هشدار انبار)</h4>
+            <div class="val">{{ admin_dashboard.low_stock_count }} عدد</div>
+            <a href="/admin/shop/product/?stock_state=low">مشاهده لیست کالاهای کم‌موجود</a>
+        </div>
+
+        <div class="gl-card gl-danger">
+            <h4>⛔ کالاهای ناموجود (صفر)</h4>
+            <div class="val">{{ admin_dashboard.out_of_stock_count }} عدد</div>
+            <a href="/admin/shop/product/?stock_state=out">مشاهده لیست ناموجودها</a>
+        </div>
+
+        <div class="gl-card gl-navy">
+            <h4>📦 کل محصولات / فعال</h4>
+            <div class="val">{{ admin_dashboard.total_products }} / {{ admin_dashboard.active_products }}</div>
+            <a href="/admin/shop/product/">مدیریت محصولات</a>
+        </div>
+
+        <div class="gl-card gl-blue">
+            <h4>🔢 مجموع موجودی انبار</h4>
+            <div class="val">{{ admin_dashboard.total_stock_units }} عدد</div>
+            <a href="/admin/shop/product/?stock_state=ok">موجودی‌های کافی</a>
+        </div>
+
+        <div class="gl-card gl-green">
+            <h4>💰 کل فروش ثبت‌شده</h4>
+            <div class="val">{{ admin_dashboard.total_revenue }} تومان</div>
+            <a href="/admin/shop/order/">مدیریت سفارش‌ها</a>
+        </div>
+
+        <div class="gl-card gl-blue">
+            <h4>🧾 سفارش‌ها (در انتظار / امروز)</h4>
+            <div class="val">{{ admin_dashboard.pending_orders }} / {{ admin_dashboard.today_orders }}</div>
+            <a href="/admin/shop/order/?status__exact=pending">بررسی سفارش‌های در انتظار</a>
+        </div>
+    </div>
+
+    <!-- جدول کالاهای کم‌موجود و ناموجود -->
+    <div class="gl-panel">
+        <h3>🚨 لیست فوری کالاهای کم‌موجود (موجودی کمتر یا مساوی حد هشدار = {{ admin_dashboard.threshold }})</h3>
+        {% if admin_dashboard.low_stock_list %}
+            <table class="gl-table">
+                <thead>
+                    <tr>
+                        <th>نام قطعه</th>
+                        <th>دسته‌بندی</th>
+                        <th>برند</th>
+                        <th>کد فنی</th>
+                        <th>موجودی فعلی</th>
+                        <th>قیمت</th>
+                        <th>ویرایش</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in admin_dashboard.low_stock_list %}
+                        <tr>
+                            <td><strong>{{ p.name }}</strong></td>
+                            <td>{{ p.category.name }}</td>
+                            <td>{{ p.brand }}</td>
+                            <td dir="ltr">{{ p.part_number|default:"—" }}</td>
+                            <td><span class="gl-pill gl-low">⚠ {{ p.stock }} عدد</span></td>
+                            <td>{{ p.final_price }} تومان</td>
+                            <td><a href="/admin/shop/product/{{ p.id }}/change/" style="color:#1d4ed8;font-weight:bold;">افزایش موجودی</a></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p style="color:#166534;font-weight:bold;">✅ در حال حاضر هیچ کالای کم‌موجودی در انبار نیست.</p>
+        {% endif %}
+    </div>
+
+    {% if admin_dashboard.out_of_stock_list %}
+    <div class="gl-panel">
+        <h3>⛔ کالاهای کاملاً تمام‌شده (ناموجود)</h3>
+        <table class="gl-table">
+            <thead>
+                <tr>
+                    <th>نام قطعه</th>
+                    <th>دسته‌بندی</th>
+                    <th>کد فنی</th>
+                    <th>وضعیت</th>
+                    <th>ویرایش</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in admin_dashboard.out_of_stock_list %}
+                    <tr>
+                        <td><strong>{{ p.name }}</strong></td>
+                        <td>{{ p.category.name }}</td>
+                        <td dir="ltr">{{ p.part_number|default:"—" }}</td>
+                        <td><span class="gl-pill gl-out">ناموجود (۰)</span></td>
+                        <td><a href="/admin/shop/product/{{ p.id }}/change/" style="color:#1d4ed8;font-weight:bold;">شارژ مجدد انبار</a></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    <!-- آمار تفکیک دسته‌بندی و آخرین سفارش‌ها -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;">
+        <div class="gl-panel">
+            <h3>📊 وضعیت موجودی در دسته‌بندی‌ها</h3>
+            <table class="gl-table">
+                <thead>
+                    <tr>
+                        <th>دسته‌بندی</th>
+                        <th>تعداد قطعات</th>
+                        <th>مجموع موجودی</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cat in admin_dashboard.categories_breakdown %}
+                        <tr>
+                            <td>{{ cat.icon }} {{ cat.name }}</td>
+                            <td>{{ cat.products_count|default:"0" }}</td>
+                            <td>{{ cat.items_count|default:"0" }} عدد</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="gl-panel">
+            <h3>🧾 آخرین سفارش‌های ثبت‌شده</h3>
+            {% if admin_dashboard.recent_orders %}
+                <table class="gl-table">
+                    <thead>
+                        <tr>
+                            <th>شماره</th>
+                            <th>مشتری</th>
+                            <th>مبلغ</th>
+                            <th>وضعیت</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in admin_dashboard.recent_orders %}
+                            <tr>
+                                <td><a href="/admin/shop/order/{{ order.id }}/change/" style="color:#1d4ed8;font-weight:bold;">#{{ order.id }}</a></td>
+                                <td>{{ order.full_name }}</td>
+                                <td>{{ order.total_price }} تومان</td>
+                                <td>{{ order.get_status_display }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p style="color:#64748b;">هنوز سفارشی ثبت نشده است.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div style="margin-top:20px;">
+        {{ block.super }}
+    </div>
+</div>
+{% else %}
+{{ block.super }}
+{% endif %}
+{% endblock %}
