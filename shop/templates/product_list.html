@@ -1,4 +1,81 @@
-{% extends 'shop/base.html' %}{% block title %}فروشگاه قطعات | گلشن{% endblock %}{% block content %}
-<div class="page-title"><span class="eyebrow">PRODUCT CATALOG</span><h1>فروشگاه قطعات برق خودرو</h1><p>نام قطعه، کد فنی یا برند را جست‌وجو کنید.</p></div>
-<form class="filters" method="get"><input name="q" value="{{ q }}" placeholder="جست‌وجوی نام، کد فنی یا برند"><select name="category"><option value="">همه دسته‌ها</option>{% for c in categories %}<option value="{{ c.id }}" {% if selected_category == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select><select name="sort"><option value="newest" {% if sort == 'newest' %}selected{% endif %}>جدیدترین</option><option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>ارزان‌ترین</option><option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>گران‌ترین</option><option value="name" {% if sort == 'name' %}selected{% endif %}>نام محصول</option></select><button class="btn">اعمال فیلتر</button></form>
-<div class="product-grid">{% for product in products %}{% include 'shop/product_card.html' with product=product %}{% empty %}<p class="empty">محصولی مطابق جست‌وجوی شما پیدا نشد.</p>{% endfor %}</div>{% endblock %}
+{% extends 'base.html' %}
+
+{% block title %}فروشگاه قطعات برق خودرو | گلشن{% endblock %}
+
+{% block content %}
+<div class="shop-layout">
+    <aside class="sidebar">
+        <h3>دسته‌بندی قطعات</h3>
+        <ul class="filter-list">
+            <li>
+                <a href="{% url 'shop:shop' %}" class="{% if not selected_category %}active{% endif %}">
+                    <span>همه دسته‌ها</span>
+                </a>
+            </li>
+            {% for cat in categories %}
+                <li>
+                    <a href="{% url 'shop:category_detail' cat.slug %}" class="{% if selected_category.id == cat.id %}active{% endif %}">
+                        <span>{{ cat.icon }} {{ cat.name }}</span>
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+
+        <h3>سازگار با خودرو</h3>
+        <ul class="filter-list">
+            <li>
+                <a href="{% url 'shop:product_list' %}" class="{% if not selected_car %}active{% endif %}">
+                    <span>همه خودروها</span>
+                </a>
+            </li>
+            {% for car in car_models %}
+                <li>
+                    <a href="{% url 'shop:product_list' %}?car={{ car.slug }}" class="{% if selected_car.id == car.id %}active{% endif %}">
+                        <span>{{ car.name }}</span>
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    </aside>
+
+    <div>
+        <div class="section-head">
+            <h2 class="section-title">
+                {% if query %}
+                    نتایج جستجو برای «{{ query }}»
+                {% elif selected_category %}
+                    {{ selected_category.icon }} {{ selected_category.name }}
+                {% elif selected_car %}
+                    قطعات سازگار با {{ selected_car.name }}
+                {% else %}
+                    همه قطعات برق خودرو
+                {% endif %}
+            </h2>
+
+            <form method="get" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+                {% if selected_car %}<input type="hidden" name="car" value="{{ selected_car.slug }}">{% endif %}
+                {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category.slug }}">{% endif %}
+                <select name="sort" class="form-control" style="width:auto;" onchange="this.form.submit()">
+                    <option value="newest" {% if sort == 'newest' %}selected{% endif %}>جدیدترین قطعات</option>
+                    <option value="cheap" {% if sort == 'cheap' %}selected{% endif %}>ارزان‌ترین</option>
+                    <option value="expensive" {% if sort == 'expensive' %}selected{% endif %}>گران‌ترین</option>
+                </select>
+            </form>
+        </div>
+
+        {% if products %}
+            <div class="products-grid">
+                {% for product in products %}
+                    {% include 'product_card.html' with product=product %}
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="table-card" style="text-align:center;padding:40px;">
+                <p style="margin-bottom:14px;color:#64748b;">قطعه‌ای با این فیلترها پیدا نشد.</p>
+                <a href="{% url 'shop:shop' %}" class="btn btn-navy">مشاهده همه قطعات</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
