@@ -4,64 +4,98 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}گلشن | مرجع تخصصی قطعات برق خودرو{% endblock %}</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- نسخه CSS آپدیت شد تا کش نشه -->
-    <link rel="stylesheet" href="{% static 'style.css' %}?v=3.0">
+    <title>{% block title %}گلشن | فروشگاه تخصصی قطعات برق خودرو{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
 </head>
 <body>
-    <div class="top-bar">
-        <span>فروشگاه تخصصی برق خودرو گلشن</span>
-        <span>پشتیبانی: ۰۹۱۲۳۴۵۶۷۸۹</span>
+    <div class="topbar">
+        <div class="container topbar-inner">
+            <span>⚡ <strong>فروشگاه گلشن</strong> | ارسال سریع قطعات برق خودرو به سراسر ایران</span>
+            <span>📞 پشتیبانی فنی: <strong dir="ltr">021-12345678</strong></span>
+        </div>
     </div>
-    <header>
-        <div class="header-main">
-            <a href="/" class="logo">
-                <div class="logo-circle">گ</div>
-                <div><div class="logo-title">گلشن</div><div class="logo-sub">نمونه کار ونکس</div></div>
+
+    <header class="header">
+        <div class="container header-inner">
+            <a href="{% url 'shop:home' %}" class="logo">
+                <span class="logo-badge">⚡</span>
+                <span>
+                    گلشن
+                    <small>قطعات برق خودرو</small>
+                </span>
             </a>
-            <form action="{% url 'shop' %}" method="GET" class="search-container">
-                <select name="category"><option value="">همه دسته‌بندی‌ها</option>{% for cat in all_categories %}<option value="{{ cat.id }}">{{ cat.name }}</option>{% endfor %}</select>
-                <input type="text" name="q" placeholder="جستجوی نام قطعه، برند یا کد فنی...">
-                <button type="submit" class="search-btn"><i class="fa-solid fa-magnifying-glass"></i></button>
+
+            <form action="{% url 'shop:product_list' %}" method="get" class="search-form">
+                <input type="text" name="q" value="{{ query|default:'' }}" placeholder="جستجوی قطعه، کد فنی یا خودرو (رله، کوئل، پراید، ۲۰۶...)">
+                <button type="submit">جستجو</button>
             </form>
+
             <div class="header-actions">
-                <button id="themeToggle" class="icon-btn" title="تغییر حالت شب و روز"><i class="fa-solid fa-moon"></i></button>
-                <a href="{% url 'cart_view' %}" class="icon-btn"><i class="fa-solid fa-cart-shopping"></i> <span class="hide-mobile">سبد خرید</span></a>
-                <a href="#" class="icon-btn"><i class="fa-solid fa-user"></i> <span class="hide-mobile">حساب کاربری</span></a>
+                <a href="{% url 'shop:cart' %}" class="cart-btn">
+                    <span>🛒 سبد خرید</span>
+                    <span class="cart-count">{{ cart_total_quantity }}</span>
+                </a>
             </div>
         </div>
-        <nav><div class="nav-links"><a href="/">خانه</a><a href="{% url 'shop' %}">فروشگاه</a><a href="{% url 'contact' %}">تماس با ما</a><a href="{% url 'about' %}">درباره ما</a><a href="#">وبلاگ</a></div></nav>
     </header>
-    <main>
-        {% if messages %}{% for message in messages %}<div style="background: #dcfce7; color: #166534; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #4ade80;">{{ message }}</div>{% endfor %}{% endif %}
+
+    <nav class="navbar">
+        <div class="container navbar-inner">
+            <a href="{% url 'shop:home' %}">صفحه اصلی</a>
+            <a href="{% url 'shop:shop' %}">فروشگاه قطعات</a>
+            <a href="{% url 'shop:product_list' %}?category=relay-fuse">رله و فیوز</a>
+            <a href="{% url 'shop:product_list' %}?category=wiring">دسته سیم و وایر</a>
+            <a href="{% url 'shop:product_list' %}?category=sensor-coil">سنسور و کوئل</a>
+            <a href="{% url 'shop:product_list' %}?category=alternator-starter">دینام و استارت</a>
+            <a href="{% url 'shop:why_venex' %}">چرا گلشن؟</a>
+            <a href="{% url 'shop:about' %}">درباره ما</a>
+            <a href="{% url 'shop:contact' %}">تماس با ما</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags|default:'info' }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
         {% block content %}{% endblock %}
     </main>
-    <footer>
-        <div class="footer-grid">
-            <div class="footer-col"><div class="logo-circle" style="margin-bottom:20px;">گ</div><h4>مرجع تخصصی خرید آنلاین محصولات دیجیتال</h4><p>با بهترین قیمت و ضمانت اصالت کالا.</p></div>
-            <div class="footer-col"><h4>دسترسی سریع</h4><a href="{% url 'shop' %}">دسته‌بندی‌ها</a><a href="#">نحوه ثبت سفارش</a><a href="#">روش‌های پرداخت</a><a href="#">پیگیری سفارش</a></div>
-            <div class="footer-col"><h4>خدمات مشتریان</h4><a href="#">پاسخ به سوالات متداول</a><a href="#">رویه بازگرداندن کالا</a><a href="#">شرایط استفاده</a><a href="#">حریم خصوصی</a></div>
-            <div class="footer-col"><h4>نماد اعتماد</h4><div style="background:#fff; width:120px; height:120px; border-radius:12px; display:grid; place-items:center; color:#333; font-size:13px; text-align:center; padding:10px;">در انتظار تایید</div></div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <h4>فروشگاه گلشن</h4>
+                    <p>مرجع تخصصی خرید قطعات برقی خودروهای ایرانی شامل رله، فیوز، دسته سیم، وایر شمع، سنسور، کوئل، دینام، استارت و چراغ با ضمانت اصالت و کد فنی دقیق.</p>
+                </div>
+                <div>
+                    <h4>دسترسی سریع</h4>
+                    <p><a href="{% url 'shop:shop' %}">مشاهده فروشگاه</a></p>
+                    <p><a href="{% url 'shop:cart' %}">سبد خرید</a></p>
+                    <p><a href="{% url 'shop:why_venex' %}">مزایای خرید از گلشن</a></p>
+                    <p><a href="{% url 'shop:contact' %}">مشاوره تخصصی برق خودرو</a></p>
+                </div>
+                <div>
+                    <h4>دسته‌بندی‌ها</h4>
+                    {% for cat in nav_categories|slice:":4" %}
+                        <p><a href="{{ cat.get_absolute_url }}">{{ cat.icon }} {{ cat.name }}</a></p>
+                    {% empty %}
+                        <p>رله و فیوز</p>
+                        <p>دسته سیم و وایر</p>
+                        <p>سنسور و کوئل</p>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="footer-bottom">
+                © {% now "Y" %} تمامی حقوق برای فروشگاه قطعات برق خودرو گلشن محفوظ است.
+            </div>
         </div>
-        <div class="copyright">تمامی حقوق برای گلشن محفوظ است | طراح و اجرا: <a href="https://venexweb.ir" target="_blank">VENEX</a></div>
     </footer>
-    <button id="scrollTop" class="scroll-top"><i class="fa-solid fa-arrow-up"></i></button>
-    <div class="mobile-nav"><div class="mobile-nav-items"><a href="/"><i class="fa-solid fa-house"></i>خانه</a><a href="{% url 'shop' %}"><i class="fa-solid fa-list"></i>دسته‌بندی</a><a href="{% url 'cart_view' %}"><i class="fa-solid fa-cart-shopping"></i>سبد خرید</a><a href="{% url 'shop' %}"><i class="fa-solid fa-magnifying-glass"></i>جستجو</a><a href="#"><i class="fa-solid fa-user"></i>حساب من</a></div></div>
-    <script>
-        const themeToggle = document.getElementById('themeToggle');
-        const body = document.body;
-        if(localStorage.getItem('theme') === 'dark'){ body.classList.add('dark-mode'); themeToggle.querySelector('i').classList.replace('fa-moon', 'fa-sun'); }
-        themeToggle.addEventListener('click', () => {
-            body.classList.toggle('dark-mode');
-            const icon = themeToggle.querySelector('i');
-            if(body.classList.contains('dark-mode')){ icon.classList.replace('fa-moon', 'fa-sun'); localStorage.setItem('theme', 'dark'); } 
-            else { icon.classList.replace('fa-sun', 'fa-moon'); localStorage.setItem('theme', 'light'); }
-        });
-        const scrollTopBtn = document.getElementById('scrollTop');
-        window.addEventListener('scroll', () => { if (window.scrollY > 300) scrollTopBtn.classList.add('show'); else scrollTopBtn.classList.remove('show'); });
-        scrollTopBtn.addEventListener('click', () => window.scrollTo({top: 0, behavior: 'smooth'}));
-    </script>
 </body>
 </html>
