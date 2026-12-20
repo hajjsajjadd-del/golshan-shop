@@ -1,1 +1,67 @@
-<article class="product-card"><a href="{% url 'shop:product_detail' product.slug %}" class="product-image">{% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}">{% else %}<span class="placeholder">⚡</span>{% endif %}</a><div class="product-info"><small>{{ product.brand|default:"برند ثبت نشده" }}</small><a class="product-name" href="{% url 'shop:product_detail' product.slug %}">{{ product.name }}</a>{% if product.technical_code %}<small>کد فنی: {{ product.technical_code }}</small>{% endif %}<div class="product-bottom"><b>{% if product.price %}{{ product.price }} تومان{% else %}استعلام قیمت{% endif %}</b><span class="{% if product.stock %}available{% else %}unavailable{% endif %}">{% if product.stock %}موجود{% else %}ناموجود{% endif %}</span></div></div></article>
+<article class="product-card">
+    <a href="{{ product.get_absolute_url }}" class="product-thumb">
+        <img src="{{ product.display_image }}" alt="{{ product.name }}">
+        {% if product.has_discount %}
+            <span class="badge badge-discount">{{ product.discount_percent }}٪ تخفیف</span>
+        {% endif %}
+        {% if product.is_featured %}
+            <span class="badge badge-featured">پیشنهاد ویژه</span>
+        {% endif %}
+    </a>
+
+    <div class="product-body">
+        <div class="product-meta">
+            <span>{{ product.category.icon }} {{ product.category.name }}</span>
+            <span>برند: {{ product.brand }}</span>
+        </div>
+
+        {% if product.part_number %}
+            <div>
+                <span class="part-code" dir="ltr">کد فنی: {{ product.part_number }}</span>
+            </div>
+        {% endif %}
+
+        <a href="{{ product.get_absolute_url }}" class="product-title">{{ product.name }}</a>
+
+        <div class="compat-list">
+            {% for car in product.car_models.all|slice:":3" %}
+                <span class="compat-chip">{{ car.name }}</span>
+            {% empty %}
+                <span class="compat-chip">سازگار با مدل‌های عمومی</span>
+            {% endfor %}
+        </div>
+
+        <div class="product-price-row">
+            <div>
+                <div class="price">
+                    {{ product.final_price }} <small>تومان</small>
+                </div>
+                {% if product.has_discount %}
+                    <div class="old-price">{{ product.price }} تومان</div>
+                {% endif %}
+            </div>
+
+            <div>
+                {% if product.stock == 0 %}
+                    <span class="badge badge-out">ناموجود</span>
+                {% elif product.is_low_stock %}
+                    <span class="badge badge-low">کم‌موجود ({{ product.stock }})</span>
+                {% else %}
+                    <span class="badge badge-stock">موجود</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="product-actions">
+            {% if product.in_stock %}
+                <form action="{% url 'shop:add_to_cart' product.id %}" method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="quantity" value="1">
+                    <button type="submit" class="btn btn-navy btn-block">افزودن به سبد خرید</button>
+                </form>
+            {% else %}
+                <button type="button" class="btn btn-light btn-block" disabled>فعلاً ناموجود</button>
+            {% endif %}
+        </div>
+    </div>
+</article>
